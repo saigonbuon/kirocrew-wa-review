@@ -6,9 +6,10 @@ and its lenses. You point it at a live AWS account, an infrastructure-as-code or
 application repository, or both, and it produces findings that each cite the
 scanner output or API response they are based on.
 
-Status: **v0.1.0, early skeleton.** The app page, the review request flow and the
-account pre-flight work. Evidence collectors, evaluation and reports are not
-built yet. See [PLAN.md](PLAN.md) for the milestones.
+Status: **v0.2.0.** The app page, the account pre-flight and the evidence
+collectors work: 28 read-only AWS calls in quick mode, and an offline Checkov scan
+of Terraform, CloudFormation, `cdk.out`, Kubernetes and Dockerfiles. Evaluation
+against best practices and reports are not built yet. See [PLAN.md](PLAN.md).
 
 ## What you need
 

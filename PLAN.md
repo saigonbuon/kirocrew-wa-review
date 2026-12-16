@@ -104,9 +104,9 @@ UI gọi `POST /api/chat?ws=1` với slot riêng cho mỗi review, giống các 
 
 | Mốc | Nội dung | Cách kiểm |
 |---|---|---|
-| M0 | Đo môi trường: version gateway, shape `app.json` của một app external đang hiện sidebar, có `checkov`/`prowler` không, cập nhật AWS CLI | Ghi kết quả lệnh vào `docs/env.md` |
-| M1 | Khung app: manifest, UI 3 trang rỗng, skill, install hiện sidebar | `kirocrew app list`, HEAD các asset trả 200 |
-| M2 | Collector AWS read-only + IaC scan + review.json trên một repo fixture | Chạy với AWS bị chặn (profile giả) để chứng minh IaC scan không gọi AWS; đếm finding theo pillar |
+| M0 ✔ | Đo môi trường: version gateway, shape `app.json` của một app external đang hiện sidebar, có `checkov`/`prowler` không, cập nhật AWS CLI | Ghi kết quả lệnh vào `docs/env.md` |
+| M1 ✔ | Khung app: manifest, UI 3 trang rỗng, skill, install hiện sidebar | `kirocrew app list`, HEAD các asset trả 200 |
+| M2 ✔ | Collector AWS read-only + IaC scan + review.json trên một repo fixture | Chạy với AWS bị chặn (profile giả) để chứng minh IaC scan không gọi AWS; đếm finding theo pillar |
 | M3 | Đánh giá bằng skill AWS, quick review, render MD/HTML | Mọi BP ID khớp corpus live; mọi finding có bằng chứng |
 | M4 | Drift + app code scan + full review + DOCX/PDF | So drift với một stack thật read-only |
 | M5 | GitHub draft queue + đăng thẳng + đóng hàng loạt | Chạy trên repo test riêng |
@@ -117,7 +117,7 @@ UI gọi `POST /api/chat?ws=1` với slot riêng cho mỗi review, giống các 
 
 - **RAM máy**: host đang còn khoảng 1 GB. Prowler full scan và full review đều nặng. Mặc định quick review, scanner chạy tuần tự, giới hạn service quét.
 - **Chi phí model**: full review đọc vài trăm trang best practice. Cần đo số credit cho một quick review và một full review ở M3 trước khi quảng bá cho team.
-- **Prowler mapping WA**: chưa đo tên framework hiện hành.
+- **Prowler mapping WA**: đã đo ở M0. Bản 5.55.0 chỉ có mapping cho Security và Reliability. Prowler để sau M2, làm collector tuỳ chọn khi máy đủ RAM.
 - **Trusted Advisor**: account gói Basic/Developer chỉ có bộ check giới hạn.
 - **Shape app.json** đã từng lệch giữa docs và gateway (bài học 2026-09-24). Phải đo ở M0.
 

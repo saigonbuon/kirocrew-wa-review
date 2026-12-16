@@ -35,45 +35,68 @@ All paths are under `~/.kiro/crew/workspace/wa-review/`.
 | `reviews/<id>/request.json` | step 1 | the request exactly as received |
 | `reviews/<id>/state.json` | every step | `{id, workload, status, step, message, updatedAt, reportPath}` |
 | `reviews/<id>/evidence/` | step 4 | one file per collector call |
-| `reviews/<id>/review.json` | step 5 | findings |
+| `reviews/<id>/evidence/_ledger.json` | step 4 | one row per evidence file: id, file, source, pillars, status |
+| `reviews/<id>/review.json` | step 4, then step 5 | evidence inventory, coverage, then findings |
 
 `status` values: `started`, `preflight-failed`, `collecting`, `evaluating`,
-`done`, `failed`. Update `_index.json` and `state.json` together. Read
-`_index.json` before writing it and replace only the entry with this `id`, so
-two reviews running at once do not drop each other's entries.
+`done`, `failed`. `run.py` keeps `state.json` and `_index.json` in step; when
+you update them by hand in later steps, read `_index.json` first and replace
+only the entry with this `id`.
 
 ## Workflow
 
+Steps 1, 2 and 4 are deterministic commands in the app's `collectors/run.py`.
+Run them instead of writing the files yourself. The app folder is
+`~/.kiro/crew/apps/wa-review/`. Each command ends with one line
+`STATUS: <word> <detail>`, and exits 0 to continue, 2 to stop the review, 1 on an
+unexpected error. On 2 or 1, report the STATUS line and stop.
+
+```
+APP=~/.kiro/crew/apps/wa-review/collectors
+python $APP/run.py init --request <file holding the request JSON>
+python $APP/run.py preflight --id <id>
+python $APP/run.py collect --id <id>          # only when aws is not null
+python $APP/run.py iac --id <id>              # only when repo is not null
+python $APP/run.py summarize --id <id>
+```
+
 ### 1. Initialise
 
-Create `reviews/<id>/evidence/`, write `request.json`, write `state.json` with
-`status: started`, and add the entry to `_index.json`. Use the ISO time with
-offset for `createdAt`.
+Write the request JSON exactly as received to a file under `$KIROCREW_SCRATCH`,
+then run `init`. It validates the id, the account id and the pillars, creates the
+folders, and adds the review to `_index.json`.
 
 ### 2. Pre-flight (only when `aws` is not null)
 
-```
-aws sts get-caller-identity --profile <profile> --region <region> --output json
-```
-
-Save the output to `evidence/sts-get-caller-identity.json`. If `Account` differs
-from `expectedAccountId`, or the call fails, set `status: preflight-failed` with
-the reason in `message`, report it in chat, and stop. Otherwise put `accountId`
-and the caller ARN into `state.json`.
+`preflight` runs `aws sts get-caller-identity` with the request's profile and
+region, saves it as evidence, and stops with exit 2 when the account differs from
+`expectedAccountId`. `collect` refuses to run until preflight has confirmed the
+account.
 
 ### 3. Fetch the repository (only when `repo` is not null)
 
 - GitHub URL: `git clone --filter=blob:none --depth 1 <url> <dataDir>/repo`.
   Use `gh repo clone` for private repositories.
-- Local folder: do not copy it; record the absolute path and read it in place.
+- Local folder: do not copy it. `iac` reads it in place.
 
-Record the commit SHA in `state.json`.
+Record the commit SHA in chat. Do not run `npm install`, `cdk synth`,
+`terraform init` or any script from the repository: each of them executes the
+repository's code. A CDK app is scanned only if `cdk.out` is already there.
 
 ### 4. Collect evidence
 
-> Status in v0.1.0: the collectors are not built yet (milestone M2). Set
-> `status: done`, `message: "Pre-flight passed. Evidence collectors arrive in
-> v0.2.0."`, tell the user in chat what was checked, and stop here.
+- `collect` runs a fixed table of read-only AWS calls (quick mode: 28 calls;
+  full mode adds Trusted Advisor). Cost Explorer is skipped unless you pass
+  `--include-cost`, and only pass it when the user asked for cost data, because
+  each request costs USD 0.01. A failed call (for example `AccessDenied` or
+  `SubscriptionRequiredException`) is recorded as evidence, not retried.
+- `iac` runs Checkov offline on Terraform, CloudFormation, `cdk.out`, Kubernetes
+  and Dockerfiles. It makes no AWS calls.
+- `summarize` writes `review.json` with the evidence ledger and the per-pillar
+  coverage, and lists pillars with no evidence under `notAssessed`.
+
+> Status in v0.2.0: evaluation is not built yet (milestone M3). After
+> `summarize`, report the counts in chat and stop.
 
 ### 5. Evaluate
 

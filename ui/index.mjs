@@ -3,7 +3,7 @@ import {jsx, jsxs} from 'react/jsx-runtime'
 import * as sdk from '@kirocrew/app-sdk'
 
 const APP = 'wa-review'
-const VERSION = '0.1.0'
+const VERSION = '0.2.0'
 const DATA = '~/.kiro/crew/workspace/wa-review'
 const INDEX = `${DATA}/reviews/_index.json`
 const accent = 'var(--accent, #7c3aed)'
