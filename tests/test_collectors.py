@@ -35,11 +35,13 @@ class Base(unittest.TestCase):
             "AWS_PROFILE": "wa-review-test-profile-that-does-not-exist",
             "AWS_EC2_METADATA_DISABLED": "true",
         })
-        import common
-        importlib.reload(common)
-        for mod in ("aws_readonly", "iac_scan", "run"):
+        # Modules bind DATA_HOME at import time, so reload all of them, dependencies first.
+        for mod in ("common", "redact", "corpus", "upstream", "aws_readonly", "iac_scan", "app_scan", "drift",
+                    "findings", "render", "github", "run"):
             if mod in sys.modules:
                 importlib.reload(sys.modules[mod])
+            else:
+                importlib.import_module(mod)
         import run
         self.run = run
 

@@ -1,6 +1,6 @@
 {
   "name": "wa-review",
-  "version": "0.2.0",
+  "version": "0.6.0",
   "displayName": "WA Review",
   "description": "Review AWS infrastructure and GitHub repositories against the AWS Well-Architected Framework and its lenses, read-only, with every finding tied to measured evidence.",
   "author": "saigonbuon",
@@ -13,14 +13,16 @@
     "security"
   ],
   "highlights": [
-    "Reviews a live AWS account, an IaC or application repository, or both together",
-    "Read-only by design: only Describe, List and Get style AWS calls, nothing written to the account",
-    "Uses the official aws-well-architected-review procedure, which reads the Framework and lenses live from AWS docs",
-    "Every finding points to an evidence file produced by a scanner or an API call"
+    "Reviews a live AWS account, an IaC or application repository, or both together, including drift between them",
+    "Read-only by design: a fixed table of Describe, List and Get calls, with secret-returning reads refused",
+    "Evaluates with the official aws-well-architected-review procedure, pinned and hash-checked, which reads the Framework and lenses live from AWS docs",
+    "Refuses findings that cite an unknown best practice ID or evidence that does not exist",
+    "Reports in Markdown, HTML, Word and PDF, plus redacted GitHub issues with an approval queue"
   ],
   "useCases": [
-    "Run a quick Well-Architected review of a customer workload before a design review meeting",
-    "Check a Terraform or CDK repository against the Framework and the Serverless or Generative AI lens"
+    "Run a quick Well-Architected review of a workload before a design review meeting",
+    "Check a Terraform or CDK repository against the Framework and the Generative AI lens",
+    "Find resources running in an account that no repository describes"
   ],
   "configuration": [
     "Configure an AWS CLI profile with ReadOnlyAccess and SecurityAudit for the account to review.",

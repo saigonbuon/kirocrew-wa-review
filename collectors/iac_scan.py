@@ -117,29 +117,10 @@ def scan(review_id: str, repo: Path) -> dict:
         return summary
 
     raw_path = out_dir / "iac-checkov.raw.json"
-    argv = [*checkov_command(), "-d", str(repo), "--framework", *fw, "--output", "json",
-            "--skip-download", "--soft-fail", "--compact"]
-    env = {k: v for k, v in os.environ.items() if k not in ("BC_API_KEY", "PRISMA_API_URL")}
-    env.update({"PYTHONIOENCODING": "utf-8", "LOG_LEVEL": "ERROR"})
-    started = now_iso()
-    proc = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace",
-                          timeout=TIMEOUT_S, env=env, cwd=str(repo))
-    raw_path.write_text(proc.stdout, encoding="utf-8")
-    reports = _parse(proc.stdout)
-
-    rows = []
-    for rep in reports:
-        res = rep.get("results", {})
-        summary["passed"] += len(res.get("passed_checks", []))
-        for chk in res.get("failed_checks", []):
-            pillar = pillar_for(chk.get("check_id", ""), chk.get("check_name", ""))
-            summary["byPillar"][pillar] = summary["byPillar"].get(pillar, 0) + 1
-            rows.append({
-                "checkId": chk.get("check_id"), "name": chk.get("check_name"),
-                "framework": rep.get("check_type"), "file": chk.get("file_path"),
-                "lines": chk.get("file_line_range"), "resource": chk.get("resource"),
-                "severity": chk.get("severity"), "pillar": pillar, "guideline": chk.get("guideline"),
-            })
+    rows, passed, proc, started, reports = run_checkov(repo, fw, raw_path)
+    summary["passed"] = passed
+    for row in rows:
+        summary["byPillar"][row["pillar"]] = summary["byPillar"].get(row["pillar"], 0) + 1
     summary["failed"] = len(rows)
     write_json(out_dir / "iac-checkov.json", {
         "startedAt": started, "exitCode": proc.returncode, "frameworks": fw,
@@ -150,6 +131,32 @@ def scan(review_id: str, repo: Path) -> dict:
                 "command": "checkov -d <repo> --framework " + " ".join(fw), "pillars": sorted(summary["byPillar"]),
                 "status": "ok" if reports else "error", "failed": len(rows), "passed": summary["passed"]})
     return summary
+
+
+def run_checkov(repo: Path, fw: list[str], raw_path: Path):
+    """Run Checkov offline on repo for the given frameworks. Returns (failed rows, passed count, proc, start, reports)."""
+    argv = [*checkov_command(), "-d", str(repo), "--framework", *fw, "--output", "json",
+            "--skip-download", "--soft-fail", "--compact"]
+    env = {k: v for k, v in os.environ.items() if k not in ("BC_API_KEY", "PRISMA_API_URL")}
+    env.update({"PYTHONIOENCODING": "utf-8", "LOG_LEVEL": "ERROR"})
+    started = now_iso()
+    proc = subprocess.run(argv, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                          timeout=TIMEOUT_S, env=env, cwd=str(repo))
+    raw_path.write_text(proc.stdout, encoding="utf-8")
+    reports = _parse(proc.stdout)
+    rows, passed = [], 0
+    for rep in reports:
+        res = rep.get("results", {})
+        passed += len(res.get("passed_checks", []))
+        for chk in res.get("failed_checks", []):
+            rows.append({
+                "checkId": chk.get("check_id"), "name": chk.get("check_name"),
+                "framework": rep.get("check_type"), "file": chk.get("file_path"),
+                "lines": chk.get("file_line_range"), "resource": chk.get("resource"),
+                "severity": chk.get("severity"), "pillar": pillar_for(chk.get("check_id", ""), chk.get("check_name", "")),
+                "guideline": chk.get("guideline"),
+            })
+    return rows, passed, proc, started, reports
 
 
 def _parse(stdout: str) -> list[dict]:

@@ -1,0 +1,12 @@
+{
+  "slug": "framework",
+  "source": "https://docs.aws.amazon.com/wellarchitected/latest/framework/toc-contents.json",
+  "retrievedAt": "2026-12-16T17:00:00+07:00",
+  "bpTotal": 4,
+  "bps": {
+    "SEC05-BP01": {"title": "Create network layers", "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sec05-bp01.html"},
+    "SEC05-BP02": {"title": "Control traffic flow within your network layers", "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sec05-bp02.html"},
+    "SEC08-BP02": {"title": "Enforce encryption at rest", "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/sec08-bp02.html"},
+    "REL09-BP03": {"title": "Perform data backup automatically", "url": "https://docs.aws.amazon.com/wellarchitected/latest/framework/rel09-bp03.html"}
+  }
+}
