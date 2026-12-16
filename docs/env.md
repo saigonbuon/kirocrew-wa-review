@@ -60,3 +60,11 @@ Hệ quả: Prowler chỉ là bằng chứng có sẵn mapping cho Security và 
 ## RAM
 
 Còn khoảng 1,1 GB trống trên 15,7 GB. Không chạy Prowler full scan trên máy này cho tới khi đo được mức RAM nó dùng.
+
+## M2: đo collector (2026-12-16)
+
+- Checkov 3.4.15 cài bằng `uv tool install checkov==3.4.15 --python 3.13`. Shim `checkov.cmd` của uv báo `ModuleNotFoundError`, nhưng `python -m checkov.main` trong venv của tool chạy được. Vì vậy `iac_scan.py` gọi trực tiếp venv đó.
+- Phân trang: 18/30 operation trong bảng `CALLS` có paginator trong botocore của AWS CLI 2.32.8. Chỉ các operation đó được thêm `--max-items` (đọc từ `paginators-1.json`).
+- Fixture `tests/fixtures/iac-basic`: Checkov ra 25 check fail, 17 check pass (Terraform 19/13, CloudFormation 6/4). Đếm lại bằng PowerShell trên raw output cho đúng số đó.
+- Checkov trên fixture: khoảng 7 giây, RAM trống giảm tối đa 46 MB.
+- Lúc chạy IaC scan, AWS CLI được thay bằng shim ghi log. Log có 0 dòng, nghĩa là bước này không gọi AWS.

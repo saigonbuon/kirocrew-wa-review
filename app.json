@@ -1,6 +1,6 @@
 {
   "name": "wa-review",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "displayName": "WA Review",
   "description": "Review AWS infrastructure and GitHub repositories against the AWS Well-Architected Framework and its lenses, read-only, with every finding tied to measured evidence.",
   "author": "saigonbuon",
