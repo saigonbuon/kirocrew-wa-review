@@ -1,0 +1,78 @@
+{
+  "name": "wa-review",
+  "version": "0.1.0",
+  "displayName": "WA Review",
+  "description": "Review AWS infrastructure and GitHub repositories against the AWS Well-Architected Framework and its lenses, read-only, with every finding tied to measured evidence.",
+  "author": "saigonbuon",
+  "license": "Apache-2.0",
+  "tags": [
+    "aws",
+    "well-architected",
+    "review",
+    "iac",
+    "security"
+  ],
+  "highlights": [
+    "Reviews a live AWS account, an IaC or application repository, or both together",
+    "Read-only by design: only Describe, List and Get style AWS calls, nothing written to the account",
+    "Uses the official aws-well-architected-review procedure, which reads the Framework and lenses live from AWS docs",
+    "Every finding points to an evidence file produced by a scanner or an API call"
+  ],
+  "useCases": [
+    "Run a quick Well-Architected review of a customer workload before a design review meeting",
+    "Check a Terraform or CDK repository against the Framework and the Serverless or Generative AI lens"
+  ],
+  "configuration": [
+    "Configure an AWS CLI profile with ReadOnlyAccess and SecurityAudit for the account to review.",
+    "Sign in to GitHub CLI (gh) to review private repositories.",
+    "Review data is stored under ~/.kiro/crew/workspace/wa-review/ and never inside this app folder."
+  ],
+  "defaultEnabled": false,
+  "minKiroCrewVersion": "0.14.0",
+  "platform": {
+    "os": [
+      "windows",
+      "macos",
+      "linux"
+    ]
+  },
+  "iconPath": "ui/icon.svg",
+  "skills": [
+    "skills/wa-review"
+  ],
+  "permissions": {
+    "api": [
+      "=/api/chat",
+      "/api/chat/*",
+      "/api/chat/slots",
+      "/api/chat/slots/*",
+      "/api/approvals",
+      "/api/approvals/*",
+      "=/api/file-read"
+    ],
+    "storage": true,
+    "network": true
+  },
+  "dependencies": {
+    "commands": [
+      "python",
+      "aws",
+      "git"
+    ],
+    "optionalCommands": [
+      "gh",
+      "checkov",
+      "prowler"
+    ]
+  },
+  "ui": {
+    "entry": "index.mjs",
+    "pages": [
+      {
+        "route": "/apps/wa-review",
+        "label": "WA Review",
+        "iconUrl": "icon.svg"
+      }
+    ]
+  }
+}

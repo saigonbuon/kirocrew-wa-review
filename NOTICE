@@ -1,0 +1,9 @@
+WA Review for Kiro Crew
+Copyright 2026 saigonbuon
+
+This product is licensed under the Apache License, Version 2.0.
+
+The review procedure is provided at run time by the aws-well-architected-review
+skill from Agent Toolkit for AWS (https://github.com/aws/agent-toolkit-for-aws),
+licensed under the Apache License, Version 2.0. No files from that project are
+copied into this repository.
