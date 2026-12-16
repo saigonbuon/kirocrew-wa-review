@@ -1,70 +1,62 @@
-# M0: đo môi trường
+# Environment measurements
 
-Đo ngày 2026-12-16 trên máy dev (Windows 11). Mọi dòng dưới đây là kết quả lệnh, không phải suy đoán.
+Measured on 2026-12-16 on the development machine (Windows 11). Every line is the
+result of a command.
 
 ## Gateway
 
-| Mục | Giá trị | Lệnh |
+| Item | Value | Command |
 |---|---|---|
-| Phiên bản | `0.16.0-rc.3`, edition `oss` | `GET http://127.0.0.1:5476/api/health`, `kirocrew --version` |
-| Lệnh app | `install import list enable update config disable mcp uninstall info dev startup init` | `kirocrew app --help` |
+| Version | `0.16.0-rc.3`, edition `oss` | `GET http://127.0.0.1:5476/api/health`, `kirocrew --version` |
+| App commands | `install import list enable update config disable mcp uninstall info dev startup init` | `kirocrew app --help` |
 
-`app update` đã có trên bản này, nhưng ghi chú "not on native Windows". Trên Windows vẫn dùng `uninstall` rồi `install`.
+`app update` exists on this version but is marked "not on native Windows". On
+Windows, reinstall with `uninstall` then `install`. Enabling a third-party app from
+the command line is blocked by policy. Enable it from **Apps**, then **Library**.
 
-## Shape manifest của app external đang chạy
+## Manifest shape of working external apps
 
-Đọc từ `~/.kiro/crew/apps/*/app.json`:
+Read from `~/.kiro/crew/apps/*/app.json`:
 
-| Trường | Giá trị đang chạy | Ghi chú |
+| Field | Value in use | Note |
 |---|---|---|
-| `ui.entry` | `index.mjs` (app tự viết) hoặc `dist/index.mjs` (app có build) | tương đối với `ui/` |
-| `ui.pages[].route` | `/apps/<name>` | 18/19 app dùng dạng này; khác bảng trong skill `kirocrew-app-ship` (đo trên 0.4.1) |
-| icon | `iconUrl: "icon.svg"` trong page, `iconPath: "ui/icon.svg"` ở gốc | |
-| `minKiroCrewVersion` | app mẫu dùng `0.13.0` đến `0.14.0` | tên trường mới, không phải `minCrewVersion` |
-| `platform.os` | phải có `windows` | |
-| `permissions.api` | `=/api/chat`, `/api/chat/*`, `/api/chat/slots`, `/api/chat/slots/*`, `/api/approvals`, `/api/approvals/*` | dấu `=` là khớp đúng đường dẫn |
+| `ui.entry` | `index.mjs` or `dist/index.mjs` | relative to `ui/` |
+| `ui.pages[].route` | `/apps/<name>` | 18 of 19 apps |
+| icon | `iconUrl: "icon.svg"` on the page, `iconPath: "ui/icon.svg"` at the root | |
+| `minKiroCrewVersion` | `0.13.0` to `0.14.0` in the sample apps | |
+| `platform.os` | must include `windows` | |
+| `permissions.api` | `=/api/chat`, `/api/chat/*`, `/api/chat/slots`, `/api/chat/slots/*`, `/api/approvals`, `/api/approvals/*` | `=` means an exact path |
 
-## `/api/file-read`
+`/api/file-read` passes paths that start with `~` or are absolute to its validator
+unchanged (`dashboard/file_api/editor.py`). The host `MarkdownRenderer` takes a
+`content` prop (read from the dashboard bundle).
 
-Handler `dashboard/file_api/editor.py`: đường dẫn bắt đầu bằng `~` hoặc tuyệt đối được chuyển thẳng cho validator. UI đọc dữ liệu review bằng `~/.kiro/crew/workspace/wa-review/...`. Chưa kiểm bằng HTTP vì route cần session dashboard.
+## Tools
 
-## Công cụ trên máy
-
-| Công cụ | Trạng thái |
+| Tool | State |
 |---|---|
 | aws | 2.32.8 |
-| gh | có, đã đăng nhập, scope `repo` |
-| git, node 22.18.0, python 3.13.7, uv | có |
-| cdk, terraform | có |
-| checkov | **chưa cài**. PyPI 3.4.15, `requires_python >=3.10`, Apache-2.0 |
-| prowler | **chưa cài**. PyPI 5.55.0, `requires_python <3.14,>=3.10` |
-| cfn-guard | chưa cài |
+| gh, git, node 22.18.0, python 3.13.7, uv, cdk, terraform | present |
+| checkov | 3.4.15, installed with `uv tool install checkov==3.4.15 --python 3.13` |
+| prowler | not installed. 5.55.0 requires Python `>=3.10,<3.14` |
 
-Python 3.13 nằm trong khoảng hỗ trợ của cả checkov và prowler. Cài bằng `uv tool install` để không đụng Python hệ thống.
+The `checkov.cmd` shim that uv writes failed with `ModuleNotFoundError`. Running
+`python -m checkov.main` with the tool's own venv works, so `iac_scan.py` calls that
+venv directly.
 
-## Prowler mapping Well-Architected
+## Prowler and Well-Architected
 
-Thư mục `prowler/compliance/aws` của bản 5.55.0 (phát hành 2026-12-11) chỉ có **2 file** WA:
+`prowler/compliance/aws` in 5.55.0 has two Well-Architected files only:
+`aws_well_architected_framework_reliability_pillar_aws.json` and
+`aws_well_architected_framework_security_pillar_aws.json`.
 
-- `aws_well_architected_framework_reliability_pillar_aws.json`
-- `aws_well_architected_framework_security_pillar_aws.json`
+## AWS CLI pagination
 
-Hệ quả: Prowler chỉ là bằng chứng có sẵn mapping cho Security và Reliability. Bốn pillar còn lại (Operational Excellence, Performance Efficiency, Cost Optimization, Sustainability) phải lấy bằng chứng từ API read-only và scanner khác, hoặc để agent map từ check ID.
+18 of the 30 operations in the `CALLS` table have a paginator in the botocore data
+bundled with AWS CLI 2.32.8 (`paginators-1.json`). Only those get `--max-items`.
 
-## Skill `aws-well-architected-review`
+## Resource use
 
-- Đường dẫn trong repo: `skills/core-skills/aws-well-architected-review/` (bản plugin ở `plugins/aws-core/skills/...`).
-- `SKILL.md` 34.821 byte, kèm thư mục `assets/` và `references/`.
-- Repo `aws/agent-toolkit-for-aws`: Apache-2.0, push gần nhất 2026-12-16.
-
-## RAM
-
-Còn khoảng 1,1 GB trống trên 15,7 GB. Không chạy Prowler full scan trên máy này cho tới khi đo được mức RAM nó dùng.
-
-## M2: đo collector (2026-12-16)
-
-- Checkov 3.4.15 cài bằng `uv tool install checkov==3.4.15 --python 3.13`. Shim `checkov.cmd` của uv báo `ModuleNotFoundError`, nhưng `python -m checkov.main` trong venv của tool chạy được. Vì vậy `iac_scan.py` gọi trực tiếp venv đó.
-- Phân trang: 18/30 operation trong bảng `CALLS` có paginator trong botocore của AWS CLI 2.32.8. Chỉ các operation đó được thêm `--max-items` (đọc từ `paginators-1.json`).
-- Fixture `tests/fixtures/iac-basic`: Checkov ra 25 check fail, 17 check pass (Terraform 19/13, CloudFormation 6/4). Đếm lại bằng PowerShell trên raw output cho đúng số đó.
-- Checkov trên fixture: khoảng 7 giây, RAM trống giảm tối đa 46 MB.
-- Lúc chạy IaC scan, AWS CLI được thay bằng shim ghi log. Log có 0 dòng, nghĩa là bước này không gọi AWS.
+- Checkov on the IaC fixture: about 7 seconds, free RAM dropped by at most 46 MB.
+- PDF from HTML with headless Edge: 2 seconds for a 3-page report.
+- The host had 0.9 to 2.8 GB of free RAM during development, so no Prowler run.

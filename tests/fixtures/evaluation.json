@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "classification": "CONFIDENTIAL",
+  "workload": "fixture",
+  "date": "2026-12-16",
+  "review_mode": "quick",
+  "skill_version": "fixture",
+  "run_id": "fixture-run",
+  "corpus": {"retrieval_method": "web_fetch", "source": "fixture", "retrieved_at": "2026-12-16", "pillar_total": 6, "question_total": 0, "bp_total": 4},
+  "pillars": [
+    {"pillar_id": "SEC", "pillar_name": "Security", "questions_assessed": 2, "bps_in_scope": 3,
+     "status_counts": {"Implemented": 0, "Partially Implemented": 1, "Not Implemented": 2, "Not Applicable": 0, "Cannot Determine": 0},
+     "key_gap": "SSH open to the internet"},
+    {"pillar_id": "REL", "pillar_name": "Reliability", "questions_assessed": 1, "bps_in_scope": 1,
+     "status_counts": {"Implemented": 0, "Partially Implemented": 0, "Not Implemented": 1, "Not Applicable": 0, "Cannot Determine": 0}}
+  ],
+  "coverage_audit": {"bps_in_scope": 4, "bp_pages_read": 0, "unreadable_pages": 0, "unreadable_cap": 3, "user_accepted_degraded_run": false, "spot_check": "not run in quick mode", "complete": true},
+  "ledger": [
+    {"bp_id": "SEC05-BP02", "pillar": "SEC", "question_id": "SEC05", "status": "Not Implemented", "risk_level": "High", "evidence": "main.tf:16"},
+    {"bp_id": "SEC08-BP02", "pillar": "SEC", "question_id": "SEC08", "status": "Not Implemented", "risk_level": "Medium", "evidence": "main.tf:33"},
+    {"bp_id": "REL09-BP03", "pillar": "REL", "question_id": "REL09", "status": "Not Implemented", "risk_level": "Medium", "evidence": "main.tf:35"}
+  ],
+  "findings": [
+    {"finding_id": "F-001", "severity": "High", "pillar": "security", "title": "SSH is open to the internet",
+     "bp_ids": ["SEC05-BP02"], "description": "Security group example-fixture-web allows TCP 22 from 0.0.0.0/0. Owner contact ops@example.com, role arn:aws:iam::111122223333:role/ops-admin.",
+     "evidence": [{"provenance": "Observed in code/IaC", "file": "main.tf", "line": 16, "note": "ingress 0.0.0.0/0 on port 22"},
+                  {"provenance": "Observed in code/IaC", "file": "evidence/iac-checkov.json", "note": "CKV_AWS_24"}],
+     "impact": "Anyone on the internet can attempt to log in.", "recommendation": "Remove the rule and use Session Manager.",
+     "effort": "Low", "quadrant": "Do First", "aws_services": ["Amazon EC2", "AWS Systems Manager"]},
+    {"finding_id": "F-002", "severity": "Medium", "pillar": "reliability", "title": "Database has no automated backups",
+     "bp_ids": ["REL09-BP03", "SEC08-BP02"], "description": "backup_retention_period is 0 and storage_encrypted is false.",
+     "evidence": [{"provenance": "Observed in code/IaC", "file": "main.tf", "line": 35}],
+     "impact": "Data loss on failure.", "recommendation": "Set a retention period of at least 7 days and enable encryption.",
+     "effort": "Medium", "quadrant": "Plan"}
+  ],
+  "remediation_plan": {
+    "quick_wins": [{"finding_ids": ["F-001"], "action": "Remove SSH from the internet", "smart_goal": "No security group allows 0.0.0.0/0 on port 22 by Friday"}],
+    "foundation": [{"finding_ids": ["F-002"], "action": "Turn on automated, encrypted backups"}],
+    "strategic": [], "delegate": [], "deferred": []
+  }
+}
