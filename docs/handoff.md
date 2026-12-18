@@ -42,8 +42,8 @@ conversation that built v0.6.0. Read this file and [PLAN.md](../PLAN.md) first.
 6. **Git history.** Two things in the history were not rewritten:
    - Commit `d6e3ae2` contains an earlier non-English draft of PLAN.md, replaced
      in `9972ec5`.
-   - The squash merges `2bfe1fb` and `9972ec5` carry the account's primary email as
-     author instead of the GitHub noreply address.
+   - The merges `2bfe1fb`, `9972ec5` and `e54a181`, and the merge of this fix,
+     carry the account's primary email instead of the GitHub noreply address.
 
    One history rewrite and a force push to `main` fixes both.
 
@@ -58,8 +58,13 @@ conversation that built v0.6.0. Read this file and [PLAN.md](../PLAN.md) first.
   tests must be made up (reserved example domains, sample account IDs).
 - Commit as `saigonbuon` with the GitHub noreply address. The clone sets this in
   its local git config, because the machine's global identity is a different
-  account. Squash merges must pass it too:
-  `gh pr merge ... --author-email 299328484+saigonbuon@users.noreply.github.com`.
+  account.
+- Merges done by GitHub do not use that address. Measured on 2026-12-18: a squash
+  merge puts the account's primary email in the author field, a rebase merge puts
+  it in the committer field, and `gh pr merge --author-email <noreply address>` is
+  refused with `Invalid email address`. The fix is the account setting **Keep my
+  email addresses private** (GitHub, **Settings**, **Emails**). Until it is on,
+  every merge to `main` adds one more commit with that email.
 - On a host with little free RAM, use quick mode and run scanners one at a time.
 - On Windows the gateway has no in-place app update: uninstall, then install again.
   Review data under `~/.kiro/crew/workspace/wa-review/` is kept.
