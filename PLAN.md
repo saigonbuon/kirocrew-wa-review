@@ -1,7 +1,8 @@
 # Plan: WA Review, a Kiro Crew app
 
 Status on 2026-12-16: milestones M0 to M6 are built. A run against a real AWS account
-is still to do.
+is still to do. Decisions and open items for the next session are in
+[docs/handoff.md](docs/handoff.md).
 
 ## 1. Goal
 
